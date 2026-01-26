@@ -1,4 +1,4 @@
-# Production-Grade Batch Analytics Platform
+# Batch Analytics Platform
 
 ## 🎯 The Narrative: Ensuring Data Integrity in Ecommerce Pipelines
 
@@ -8,7 +8,7 @@ In modern ecommerce, data integrity isn't just about accuracy—it's about money
 
 **Key Challenge**: Raw ecommerce events contain duplicates from system retries, network issues, and race conditions. Without proper deduplication, a $6M revenue stream could be misreported by hundreds of thousands of dollars.
 
-**Our Solution**: An automated pipeline that identifies and removes duplicates while preserving the most recent, accurate version of each event, ensuring revenue calculations are precise and reliable.
+**Solution**: An automated pipeline that identifies and removes duplicates while preserving the most recent, accurate version of each event, ensuring revenue calculations are precise and reliable.
 
 ## 🏗️ Architecture
 
