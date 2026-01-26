@@ -6,17 +6,33 @@ Queries the analytics schema to extract KPIs and metrics for visualization.
 
 import json
 import psycopg2
+import os
 from datetime import datetime, timedelta
 from typing import Dict, Any
 
 def get_db_connection():
     """Establish connection to PostgreSQL database."""
+    # Use localhost when running outside Docker, postgres when inside
+    host = os.environ.get('POSTGRES_HOST', 'localhost')
+    if host == 'localhost':
+        host = 'localhost'
+        port = 5432
+        user = 'airflow'
+        password = 'airflow'
+        database = 'warehouse'
+    else:
+        host = 'postgres'
+        port = 5432
+        user = 'airflow'
+        password = 'airflow'
+        database = 'warehouse'
+    
     return psycopg2.connect(
-        host='postgres',
-        port=5432,
-        database='warehouse',
-        user='airflow',
-        password='airflow'
+        host=host,
+        port=port,
+        database=database,
+        user=user,
+        password=password
     )
 
 def get_kpis(conn) -> Dict[str, Any]:
@@ -79,6 +95,10 @@ def get_kpis(conn) -> Dict[str, Any]:
             dedup_efficiency = 0.0
             duplicates_removed = 0
         
+        # Calculate comparison metrics
+        revenue_delta = raw_revenue - total_revenue
+        duplicate_count = duplicates_removed
+        
         return {
             "raw": {
                 "total_revenue": float(raw_revenue),
@@ -97,6 +117,10 @@ def get_kpis(conn) -> Dict[str, Any]:
                 "dedup_records": int(dedup_count),
                 "efficiency_pct": float(dedup_efficiency),
                 "duplicates_removed": int(duplicates_removed)
+            },
+            "comparison": {
+                "revenue_delta": float(revenue_delta),
+                "duplicate_count": int(duplicate_count)
             }
         }
 
@@ -252,15 +276,15 @@ def main():
             "deduplication_logic": deduplication_logic
         }
         
-        # Ensure dist directory exists
+        # Ensure docs directory exists
         import os
-        os.makedirs('dist', exist_ok=True)
+        os.makedirs('docs', exist_ok=True)
         
         # Save to JSON file
-        with open('dist/website_data.json', 'w') as f:
+        with open('docs/website_data.json', 'w') as f:
             json.dump(website_data, f, indent=2, default=str)
         
-        print(f"✅ Data exported successfully to dist/website_data.json")
+        print(f"✅ Data exported successfully to docs/website_data.json")
         print(f"📊 Raw KPIs: ${kpis['raw']['total_revenue']:,.2f} revenue, {kpis['raw']['total_orders']:,} orders")
         print(f"📊 Cleaned KPIs: ${kpis['cleaned']['total_revenue']:,.2f} revenue, {kpis['cleaned']['total_orders']:,} orders")
         print(f"🔍 Deduplication: {kpis['deduplication_efficiency']['efficiency_pct']:.1f}% efficiency")

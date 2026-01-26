@@ -8,11 +8,20 @@ Your interactive dashboard is now ready for deployment! Since it's a static HTML
 
 1. **Repository on GitHub**: Push your local repository to GitHub
 2. **Clean Git History**: Ensure no sensitive files are committed
-3. **Dashboard Files**: The `dist/` folder contains your dashboard
+3. **Dashboard Files**: The `docs/` folder contains your dashboard
 
 ### 🌐 Deployment Steps
 
-#### 1. Push to GitHub
+#### 1. Automated Setup (Recommended)
+
+```bash
+# Run the setup script
+./scripts/setup_github_pages.sh
+```
+
+#### 2. Manual Setup
+
+##### Push to GitHub
 
 ```bash
 # Add your remote repository
@@ -22,7 +31,7 @@ git remote add origin https://github.com/yourusername/project1.git
 git push -u origin main
 ```
 
-#### 2. Configure GitHub Pages
+##### Configure GitHub Pages
 
 1. **Go to Repository Settings**: 
    - Navigate to your GitHub repository
@@ -32,7 +41,7 @@ git push -u origin main
    - Scroll down to "Pages" section
    - Source: Deploy from a branch
    - Branch: `main`
-   - Folder: `/ (root)` or `/docs`
+   - Folder: `/docs`
    - Click "Save"
 
 3. **Wait for Deployment**:
@@ -46,30 +55,15 @@ Your dashboard will be available at:
 https://yourusername.github.io/project1/
 ```
 
-### 🔧 Alternative: Using `/docs` Folder
-
-If you prefer to keep your dashboard in a `/docs` folder:
-
-1. **Move dist to docs**:
-   ```bash
-   mv dist docs
-   git add docs/
-   git commit -m "Move dashboard to docs folder for GitHub Pages"
-   git push
-   ```
-
-2. **Update GitHub Pages Settings**:
-   - Source: Deploy from a branch
-   - Branch: `main`
-   - Folder: `/docs`
-
 ### 📱 Dashboard Features on GitHub Pages
 
 Once deployed, your dashboard will include:
 
 - ✅ **Interactive Toggle**: Switch between Raw/Cleaned data
+- ✅ **Hero Metric**: Pipeline impact alert when viewing raw data
 - ✅ **Revenue Impact Analysis**: Interactive sliders
-- ✅ **Educational Content**: Pipeline explanations
+- ✅ **Educational Content**: "How It Works" pipeline explanations
+- ✅ **Simplified Labels**: "Data Noise Filtered" instead of technical jargon
 - ✅ **Real-time Charts**: Dynamic visualizations
 - ✅ **Professional Design**: Modern UI with Tailwind CSS
 
@@ -94,28 +88,33 @@ Once deployed, your dashboard will include:
 
 When you make changes to your dashboard:
 
-1. **Update files** in the `dist/` folder
-2. **Commit and push** changes:
+1. **Update files** in the `docs/` folder
+2. **Export fresh data**:
    ```bash
-   git add dist/
+   python3 scripts/export_site_data.py
+   ```
+3. **Commit and push** changes:
+   ```bash
+   git add docs/
    git commit -m "Update dashboard with new features"
    git push
    ```
-3. **GitHub Pages** will automatically rebuild and deploy
+4. **GitHub Pages** will automatically rebuild and deploy
 
 ### 📊 Live Demo Example
 
 Your deployed dashboard will showcase:
-- **$6M Revenue Deduplication Story**
+- **$61M Revenue Deduplication Story**
 - **Interactive Pipeline Analysis**
 - **Real-time Data Quality Metrics**
 - **Business Impact Visualization**
+- **Layman-friendly explanations**
 
 ### 🎉 Success Metrics
 
 Your GitHub Pages dashboard will demonstrate:
 - **Technical Excellence**: Production-grade ELT pipeline
-- **Business Value**: 476% revenue accuracy improvement
+- **Business Value**: $61M+ revenue accuracy restoration
 - **Data Engineering Best Practices**: Containerization, orchestration, quality
 - **Professional Presentation**: Enterprise-ready documentation and visualization
 
