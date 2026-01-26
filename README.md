@@ -107,7 +107,7 @@ graph TB
 ## 📊 Project Structure
 
 ```
-project1/
+Data-Analytics-Platform-Batch/
 ├── airflow/
 │   └── dags/
 │       └── ingest_ecommerce_data.py    # Main DAG
