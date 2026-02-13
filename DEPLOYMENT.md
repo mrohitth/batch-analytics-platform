@@ -25,7 +25,7 @@ Your interactive dashboard is now ready for deployment! Since it's a static HTML
 
 ```bash
 # Add your remote repository
-git remote add origin https://github.com/yourusername/project1.git
+git remote add origin https://github.com/yourusername/batch-analytics-platform.git
 
 # Push to GitHub
 git push -u origin main
@@ -52,7 +52,7 @@ git push -u origin main
 
 Your dashboard will be available at:
 ```
-https://yourusername.github.io/project1/
+https://yourusername.github.io/batch-analytics-platform/
 ```
 
 ### 📱 Dashboard Features on GitHub Pages
@@ -104,17 +104,17 @@ When you make changes to your dashboard:
 ### 📊 Live Demo Example
 
 Your deployed dashboard will showcase:
-- **$61M Revenue Deduplication Story**
-- **Interactive Pipeline Analysis**
-- **Real-time Data Quality Metrics**
-- **Business Impact Visualization**
-- **Layman-friendly explanations**
+- **Data Deduplication Pipeline**: Real-time duplicate detection and removal
+- **Interactive Pipeline Analysis**: Raw vs processed data comparison
+- **Data Quality Metrics**: Automated quality tracking and reporting
+- **Business Impact Visualization**: Pipeline effectiveness demonstration
+- **Educational Content**: Clear explanations of data engineering concepts
 
 ### 🎉 Success Metrics
 
 Your GitHub Pages dashboard will demonstrate:
-- **Technical Excellence**: Production-grade ELT pipeline
-- **Business Value**: $61M+ revenue accuracy restoration
+- **Technical Excellence**: Production-grade ELT pipeline implementation
+- **Data Quality**: Automated duplicate detection and data validation
 - **Data Engineering Best Practices**: Containerization, orchestration, quality
 - **Professional Presentation**: Enterprise-ready documentation and visualization
 
