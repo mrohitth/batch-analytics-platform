@@ -2,10 +2,13 @@
 -- Contains unique users with their latest metadata
 
 {{ config(
-    materialized='table',
-    schema='marts'
+    materialized='incremental',
+    schema='marts',
+    unique_key='user_id',
+    incremental_strategy='delete+insert'
 ) }}
 
+{% if is_incremental() %}
 WITH user_events AS (
     SELECT 
         user_id,
@@ -19,7 +22,27 @@ WITH user_events AS (
         event_type
     FROM {{ ref('stg_events') }}
     WHERE user_id IS NOT NULL
-),
+      AND event_timestamp > (
+        SELECT COALESCE(MAX(registration_timestamp), '1900-01-01'::timestamp)
+        FROM {{ this }}
+    )
+)
+{% else %}
+WITH user_events AS (
+    SELECT 
+        user_id,
+        email,
+        first_name,
+        last_name,
+        age,
+        city,
+        registration_source,
+        event_timestamp,
+        event_type
+    FROM {{ ref('stg_events') }}
+    WHERE user_id IS NOT NULL
+)
+{% endif %},
 
 user_registrations AS (
     SELECT 

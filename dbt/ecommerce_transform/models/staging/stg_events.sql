@@ -2,22 +2,54 @@
 -- Deduplicates events and cleans up JSON data
 
 {{ config(
-    materialized='table',
-    schema='staging'
+    materialized='incremental',
+    schema='staging',
+    unique_key='event_id',
+    incremental_strategy='delete+insert'
 ) }}
 
-WITH deduplicated_events AS (
-    SELECT 
+{% if is_incremental() %}
+WITH new_data AS (
+    SELECT
         (data->>'event_id')::varchar AS event_id,
         (data->>'event_type')::varchar AS event_type,
         (data->>'timestamp')::timestamp AS timestamp,
         data,
         ROW_NUMBER() OVER (
-            PARTITION BY (data->>'event_id') 
-            ORDER BY (data->>'timestamp')::timestamp DESC, 
+            PARTITION BY (data->>'event_id')
+            ORDER BY (data->>'timestamp')::timestamp DESC,
                      CASE WHEN (data->>'event_type') = 'order_cancelled' THEN 1 ELSE 2 END
-        ) AS rn
+        ) AS row_num
     FROM {{ source('raw_source', 'events_stream') }}
+    WHERE (data->>'timestamp')::timestamp > (
+        SELECT COALESCE(MAX(event_timestamp), '1900-01-01'::timestamp)
+        FROM {{ this }}
+    )
+)
+{% else %}
+WITH new_data AS (
+    SELECT
+        (data->>'event_id')::varchar AS event_id,
+        (data->>'event_type')::varchar AS event_type,
+        (data->>'timestamp')::timestamp AS timestamp,
+        data,
+        ROW_NUMBER() OVER (
+            PARTITION BY (data->>'event_id')
+            ORDER BY (data->>'timestamp')::timestamp DESC,
+                     CASE WHEN (data->>'event_type') = 'order_cancelled' THEN 1 ELSE 2 END
+        ) AS row_num
+    FROM {{ source('raw_source', 'events_stream') }}
+)
+{% endif %},
+
+deduplicated_events AS (
+    SELECT
+        event_id,
+        event_type,
+        timestamp,
+        data
+    FROM new_data
+    WHERE row_num = 1
 ),
 
 parsed_events AS (
@@ -58,7 +90,7 @@ parsed_events AS (
         data AS raw_data
         
     FROM deduplicated_events
-    WHERE rn = 1  -- Only keep the latest version of each event
+    WHERE row_num = 1  -- Only keep the latest version of each event
 )
 
 SELECT 

@@ -2,10 +2,13 @@
 -- Contains order events joined with user dimension
 
 {{ config(
-    materialized='table',
-    schema='marts'
+    materialized='incremental',
+    schema='marts',
+    unique_key='event_id',
+    incremental_strategy='delete+insert'
 ) }}
 
+{% if is_incremental() %}
 WITH order_events AS (
     SELECT 
         event_id,
@@ -20,7 +23,28 @@ WITH order_events AS (
     FROM {{ ref('stg_events') }}
     WHERE event_type = 'order_created'
         AND order_id IS NOT NULL
-),
+        AND event_timestamp > (
+            SELECT COALESCE(MAX(order_timestamp), '1900-01-01'::timestamp)
+            FROM {{ this }}
+        )
+)
+{% else %}
+WITH order_events AS (
+    SELECT 
+        event_id,
+        order_id,
+        user_id,
+        event_timestamp,
+        total_amount,
+        payment_method,
+        status,
+        items_array,
+        raw_data
+    FROM {{ ref('stg_events') }}
+    WHERE event_type = 'order_created'
+        AND order_id IS NOT NULL
+)
+{% endif %},
 
 order_items AS (
     SELECT 
